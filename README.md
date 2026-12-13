@@ -76,13 +76,13 @@ Log in through the app's demo picker (`POST /auth/demo-login {userId, app}`).
 
 ## Verification status
 
-| Check              | Result |
-| ------------------ | ------ |
-| `npm run check`    | TBD    |
-| API e2e (15 tests) | TBD    |
-| `next build` (x2)  | TBD    |
-| `expo export` (x2) | TBD    |
-| Real device run    | TBD    |
+| Check                       | Result                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `npm run check`             | Passed: format, lint, typecheck, tests across 9 workspaces (27 Turborepo tasks) |
+| API e2e (15 tests)          | Passed (Vitest + supertest)                                                     |
+| `next build` (x2)           | Passed for customer-portal and admin-portal                                     |
+| `expo export` (x2)          | Passed for iOS + Android bundles, both apps                                     |
+| Real device / simulator run | Not verified (no device used). Portals and API smoke-tested over HTTP only      |
 
 ## Docs
 
