@@ -1,0 +1,389 @@
+diff --git a/apps/admin-portal/src/components/BookingsPanel.test.tsx b/apps/admin-portal/src/components/BookingsPanel.test.tsx
+index 921a70a..119ba31 100644
+--- a/apps/admin-portal/src/components/BookingsPanel.test.tsx
++++ b/apps/admin-portal/src/components/BookingsPanel.test.tsx
+@@ -18,6 +18,7 @@ const booking = {
+   customerId: 'u-customer-1',
+   status: 'requested' as const,
+   scheduledAt: '2030-01-01T10:00:00.000Z',
++  notes: '',
+   createdAt: '2029-12-01T10:00:00.000Z',
+ };
+ 
+diff --git a/apps/admin-portal/src/components/BookingsTable.tsx b/apps/admin-portal/src/components/BookingsTable.tsx
+index d51eeff..69f3280 100644
+--- a/apps/admin-portal/src/components/BookingsTable.tsx
++++ b/apps/admin-portal/src/components/BookingsTable.tsx
+@@ -94,6 +94,7 @@ const COLUMNS: Column[] = [
+     header: 'Status',
+     render: ({ booking }) => <StatusBadge status={booking.status} />,
+   },
++  { key: 'notes', header: 'Notes', render: ({ booking }) => booking.notes || '—' },
+   { key: 'partner', header: 'Partner/Assign', render: (ctx) => <AssignCell {...ctx} /> },
+ ];
+ 
+diff --git a/apps/api/src/bookings/bookings.repository.ts b/apps/api/src/bookings/bookings.repository.ts
+index fa36239..152a429 100644
+--- a/apps/api/src/bookings/bookings.repository.ts
++++ b/apps/api/src/bookings/bookings.repository.ts
+@@ -29,6 +29,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-1',
+       status: 'assigned',
+       scheduledAt: at(1, 10),
++      notes: 'Gate code 4521, please call on arrival',
+       createdAt: at(-2, 15),
+     },
+     {
+@@ -37,6 +38,7 @@ export function seedBookings(): Booking[] {
+       customerId: 'u-customer-1',
+       status: 'requested',
+       scheduledAt: at(3, 14),
++      notes: '',
+       createdAt: at(-1, 18),
+     },
+     {
+@@ -46,6 +48,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-1',
+       status: 'in_progress',
+       scheduledAt: at(0, 9),
++      notes: 'Dog in the garden, please close the gate',
+       createdAt: at(-3, 11),
+     },
+     {
+@@ -55,6 +58,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-2',
+       status: 'done',
+       scheduledAt: at(-4, 11),
++      notes: '',
+       createdAt: at(-7, 10),
+     },
+     {
+@@ -63,6 +67,7 @@ export function seedBookings(): Booking[] {
+       customerId: 'u-customer-3',
+       status: 'requested',
+       scheduledAt: at(2, 9),
++      notes: 'Second floor flat, no lift',
+       createdAt: at(0, 8),
+     },
+     {
+@@ -72,6 +77,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-3',
+       status: 'assigned',
+       scheduledAt: at(4, 15),
++      notes: '',
+       createdAt: at(-2, 12),
+     },
+     {
+@@ -81,6 +87,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-1',
+       status: 'done',
+       scheduledAt: at(-2, 16),
++      notes: '',
+       createdAt: at(-5, 13),
+     },
+     {
+@@ -89,6 +96,7 @@ export function seedBookings(): Booking[] {
+       customerId: 'u-customer-2',
+       status: 'requested',
+       scheduledAt: at(5, 12),
++      notes: '',
+       createdAt: at(-1, 9),
+     },
+     {
+@@ -98,6 +106,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-3',
+       status: 'in_progress',
+       scheduledAt: at(0, 13),
++      notes: '',
+       createdAt: at(-4, 17),
+     },
+     {
+@@ -107,6 +116,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-2',
+       status: 'assigned',
+       scheduledAt: at(6, 10),
++      notes: '',
+       createdAt: at(-1, 14),
+     },
+     {
+@@ -116,6 +126,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-1',
+       status: 'done',
+       scheduledAt: at(-1, 17),
++      notes: '',
+       createdAt: at(-6, 10),
+     },
+     {
+@@ -125,6 +136,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-2',
+       status: 'cancelled',
+       scheduledAt: at(-1, 18),
++      notes: '',
+       createdAt: at(-3, 16),
+     },
+     {
+@@ -133,6 +145,7 @@ export function seedBookings(): Booking[] {
+       customerId: 'u-customer-3',
+       status: 'requested',
+       scheduledAt: at(8, 11),
++      notes: '',
+       createdAt: at(0, 10),
+     },
+     {
+@@ -142,6 +155,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-1',
+       status: 'assigned',
+       scheduledAt: at(9, 9),
++      notes: '',
+       createdAt: at(-1, 11),
+     },
+     {
+@@ -151,6 +165,7 @@ export function seedBookings(): Booking[] {
+       partnerId: 'u-partner-3',
+       status: 'cancelled',
+       scheduledAt: at(2, 15),
++      notes: '',
+       createdAt: at(-2, 9),
+     },
+   ];
+diff --git a/apps/api/src/bookings/bookings.service.ts b/apps/api/src/bookings/bookings.service.ts
+index 12d96cb..9f0754e 100644
+--- a/apps/api/src/bookings/bookings.service.ts
++++ b/apps/api/src/bookings/bookings.service.ts
+@@ -35,6 +35,7 @@ export class BookingsService {
+       customerId,
+       status: 'requested',
+       scheduledAt: input.scheduledAt,
++      notes: input.notes,
+     });
+   }
+ 
+diff --git a/apps/api/test/api.e2e-spec.ts b/apps/api/test/api.e2e-spec.ts
+index b2a4b7d..2a115aa 100644
+--- a/apps/api/test/api.e2e-spec.ts
++++ b/apps/api/test/api.e2e-spec.ts
+@@ -148,9 +148,31 @@ describe('API (e2e)', () => {
+       const res = await http()
+         .post('/bookings')
+         .set('Authorization', `Bearer ${token}`)
+-        .send({ serviceId: 's-ac-repair', scheduledAt: '2027-01-10T09:00:00.000Z' })
++        .send({
++          serviceId: 's-ac-repair',
++          scheduledAt: '2027-01-10T09:00:00.000Z',
++          notes: 'Gate code 4521',
++        })
+         .expect(201);
+-      expect(res.body).toMatchObject({ status: 'requested', customerId: 'u-customer-1' });
++      expect(res.body).toMatchObject({
++        status: 'requested',
++        customerId: 'u-customer-1',
++        notes: 'Gate code 4521',
++      });
++    });
++
++    it('returns 400 when notes are longer than 280 characters', async () => {
++      const token = await login('u-customer-1', 'customer-app');
++      const res = await http()
++        .post('/bookings')
++        .set('Authorization', `Bearer ${token}`)
++        .send({
++          serviceId: 's-ac-repair',
++          scheduledAt: '2027-01-10T09:00:00.000Z',
++          notes: 'x'.repeat(300),
++        })
++        .expect(400);
++      expect(res.body.message).toContain('Notes must be 280 characters or fewer');
+     });
+ 
+     it('returns 400 for an invalid service price', async () => {
+diff --git a/apps/customer-app/src/app/bookings.tsx b/apps/customer-app/src/app/bookings.tsx
+index db20062..aa20816 100644
+--- a/apps/customer-app/src/app/bookings.tsx
++++ b/apps/customer-app/src/app/bookings.tsx
+@@ -60,6 +60,7 @@ function BookingCard({ booking, serviceName }: { booking: Booking; serviceName?:
+     <Card>
+       <Text style={styles.title}>{serviceName ?? booking.serviceId}</Text>
+       <Text style={styles.muted}>{new Date(booking.scheduledAt).toLocaleString()}</Text>
++      {booking.notes ? <Text style={styles.body}>Notes: {booking.notes}</Text> : null}
+       <StatusBadge status={booking.status} />
+     </Card>
+   );
+diff --git a/apps/customer-app/src/app/services/[id].tsx b/apps/customer-app/src/app/services/[id].tsx
+index 12c2047..cc178bb 100644
+--- a/apps/customer-app/src/app/services/[id].tsx
++++ b/apps/customer-app/src/app/services/[id].tsx
+@@ -85,6 +85,20 @@ export default function ServiceDetailScreen() {
+         {errors.time ? <Text style={styles.error}>{errors.time}</Text> : null}
+       </View>
+ 
++      <View style={{ gap: 6 }}>
++        <Text style={styles.label}>Notes (optional)</Text>
++        <TextInput
++          style={styles.input}
++          value={values.notes}
++          onChangeText={set('notes')}
++          accessibilityLabel="Notes (optional)"
++          multiline
++          maxLength={280}
++          editable={!saving}
++        />
++        {errors.notes ? <Text style={styles.error}>{errors.notes}</Text> : null}
++      </View>
++
+       {errors.form ? (
+         <Text style={styles.error} accessibilityRole="alert">
+           {errors.form}
+diff --git a/apps/customer-app/src/lib/bookingForm.ts b/apps/customer-app/src/lib/bookingForm.ts
+index dc34123..b382154 100644
+--- a/apps/customer-app/src/lib/bookingForm.ts
++++ b/apps/customer-app/src/lib/bookingForm.ts
+@@ -3,6 +3,7 @@ import { CreateBookingRequestSchema, type CreateBookingRequest } from '@spl/cont
+ export interface BookingFormValues {
+   date: string; // YYYY-MM-DD
+   time: string; // HH:MM (24h)
++  notes: string; // optional, max 280 chars
+ }
+ 
+ export type BookingFormErrors = Partial<Record<keyof BookingFormValues | 'form', string>>;
+@@ -13,6 +14,7 @@ export function defaultBookingForm(now = new Date()): BookingFormValues {
+   return {
+     date: `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`,
+     time: '10:00',
++    notes: '',
+   };
+ }
+ 
+@@ -39,6 +41,7 @@ export function toCreateBookingRequest(
+   const parsed = CreateBookingRequestSchema.safeParse({
+     serviceId,
+     scheduledAt: scheduled.toISOString(),
++    notes: values.notes,
+   });
+   if (!parsed.success) {
+     return { ok: false, errors: { form: parsed.error.issues[0]?.message ?? 'Invalid booking' } };
+diff --git a/apps/customer-portal/src/components/BookingForm.tsx b/apps/customer-portal/src/components/BookingForm.tsx
+index 8a963c1..eced73b 100644
+--- a/apps/customer-portal/src/components/BookingForm.tsx
++++ b/apps/customer-portal/src/components/BookingForm.tsx
+@@ -102,6 +102,16 @@ export function BookingForm({ serviceId }: { serviceId: string }) {
+           </span>
+         ) : null}
+       </div>
++      <div className="field">
++        <label htmlFor="notes">Notes (optional)</label>
++        <textarea
++          id="notes"
++          rows={3}
++          maxLength={280}
++          value={values.notes}
++          onChange={(e) => setValues({ ...values, notes: e.target.value })}
++        />
++      </div>
+       <button type="submit" className="btn primary" disabled={saving}>
+         {saving ? 'Booking…' : 'Confirm booking'}
+       </button>
+diff --git a/apps/customer-portal/src/lib/bookingForm.ts b/apps/customer-portal/src/lib/bookingForm.ts
+index dc34123..b382154 100644
+--- a/apps/customer-portal/src/lib/bookingForm.ts
++++ b/apps/customer-portal/src/lib/bookingForm.ts
+@@ -3,6 +3,7 @@ import { CreateBookingRequestSchema, type CreateBookingRequest } from '@spl/cont
+ export interface BookingFormValues {
+   date: string; // YYYY-MM-DD
+   time: string; // HH:MM (24h)
++  notes: string; // optional, max 280 chars
+ }
+ 
+ export type BookingFormErrors = Partial<Record<keyof BookingFormValues | 'form', string>>;
+@@ -13,6 +14,7 @@ export function defaultBookingForm(now = new Date()): BookingFormValues {
+   return {
+     date: `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`,
+     time: '10:00',
++    notes: '',
+   };
+ }
+ 
+@@ -39,6 +41,7 @@ export function toCreateBookingRequest(
+   const parsed = CreateBookingRequestSchema.safeParse({
+     serviceId,
+     scheduledAt: scheduled.toISOString(),
++    notes: values.notes,
+   });
+   if (!parsed.success) {
+     return { ok: false, errors: { form: parsed.error.issues[0]?.message ?? 'Invalid booking' } };
+diff --git a/apps/partner-app/__tests__/booking-detail-test.tsx b/apps/partner-app/__tests__/booking-detail-test.tsx
+index c587f0f..f466465 100644
+--- a/apps/partner-app/__tests__/booking-detail-test.tsx
++++ b/apps/partner-app/__tests__/booking-detail-test.tsx
+@@ -20,6 +20,7 @@ const booking = (status: Booking['status']): Booking => ({
+   partnerId: 'u-partner-1',
+   status,
+   scheduledAt: '2030-01-15T10:00:00.000Z',
++  notes: '',
+   createdAt: '2030-01-01T10:00:00.000Z',
+ });
+ 
+diff --git a/packages/api-client/src/request.test.ts b/packages/api-client/src/request.test.ts
+index 748d801..a76bc5e 100644
+--- a/packages/api-client/src/request.test.ts
++++ b/packages/api-client/src/request.test.ts
+@@ -69,6 +69,7 @@ describe('request()', () => {
+     const result = await api.createBooking({
+       serviceId: 's1',
+       scheduledAt: '2026-12-20T10:00:00.000Z',
++      notes: '',
+     });
+     expect(result.ok).toBe(false);
+     expect(fetchImpl).toHaveBeenCalledTimes(1);
+diff --git a/packages/contracts/src/contracts.test.ts b/packages/contracts/src/contracts.test.ts
+index 486cccd..3dc1d08 100644
+--- a/packages/contracts/src/contracts.test.ts
++++ b/packages/contracts/src/contracts.test.ts
+@@ -14,6 +14,7 @@ describe('BookingSchema', () => {
+     customerId: 'u-customer-1',
+     status: 'requested',
+     scheduledAt: '2026-12-20T10:00:00.000Z',
++    notes: '',
+     createdAt: '2026-12-13T10:00:00.000Z',
+   };
+ 
+@@ -35,6 +36,16 @@ describe('request schemas', () => {
+     expect(result.success).toBe(false);
+   });
+ 
++  it('rejects booking notes longer than 280 characters', () => {
++    const result = CreateBookingRequestSchema.safeParse({
++      serviceId: 's1',
++      scheduledAt: '2026-12-20T10:00:00.000Z',
++      notes: 'x'.repeat(281),
++    });
++    expect(result.success).toBe(false);
++    expect(result.error?.issues[0]?.message).toBe('Notes must be 280 characters or fewer');
++  });
++
+   it('gives a readable message for a negative price', () => {
+     const result = UpsertServiceRequestSchema.safeParse({
+       name: 'Screen repair',
+diff --git a/packages/contracts/src/domain.ts b/packages/contracts/src/domain.ts
+index 2bb42f5..eba4d2b 100644
+--- a/packages/contracts/src/domain.ts
++++ b/packages/contracts/src/domain.ts
+@@ -71,6 +71,7 @@ export const BookingSchema = z.object({
+   partnerId: id.optional(),
+   status: BookingStatusSchema,
+   scheduledAt: isoDateTime,
++  notes: z.string().max(280),
+   createdAt: isoDateTime,
+ });
+ export type Booking = z.infer<typeof BookingSchema>;
+diff --git a/packages/contracts/src/endpoints.ts b/packages/contracts/src/endpoints.ts
+index c4e6cfa..9654225 100644
+--- a/packages/contracts/src/endpoints.ts
++++ b/packages/contracts/src/endpoints.ts
+@@ -78,6 +78,7 @@ export const ServiceResponseSchema = ServiceSchema;
+ export const CreateBookingRequestSchema = z.object({
+   serviceId: z.string().min(1, 'Choose a service'),
+   scheduledAt: z.iso.datetime({ offset: true, error: 'scheduledAt must be an ISO date-time' }),
++  notes: z.string().trim().max(280, 'Notes must be 280 characters or fewer'),
+ });
+ export type CreateBookingRequest = z.infer<typeof CreateBookingRequestSchema>;
+ 
