@@ -1,0 +1,33 @@
+{
+  "name": "@spl/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed fetch client for the SmartPhone Labs API: timeout, safe retries, Result type, response validation.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@spl/contracts": "*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@spl/config": "*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
