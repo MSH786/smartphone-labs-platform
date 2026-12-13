@@ -5,7 +5,7 @@ import {
   UpsertServiceRequestSchema,
   canTransition,
   formatPrice,
-} from './index';
+} from './index.js';
 
 describe('BookingSchema', () => {
   const valid = {

@@ -1,7 +1,7 @@
 import { ListServicesResponseSchema } from '@spl/contracts';
 import { describe, expect, it, vi } from 'vitest';
-import { createApiClient } from './client';
-import { request, type RequestConfig } from './request';
+import { createApiClient } from './client.js';
+import { request, type RequestConfig } from './request.js';
 
 const service = {
   id: 's1',

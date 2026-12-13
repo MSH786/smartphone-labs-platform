@@ -1,0 +1,35 @@
+{
+  "name": "@spl/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NestJS modular monolith: the one backend for all four apps.",
+  "type": "module",
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch --exec \"node --watch\"",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@spl/contracts": "*",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/testing": "^12.6.3",
+    "@spl/config": "*",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.20.8",
+    "@types/supertest": "^7.0.0",
+    "supertest": "^7.3.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

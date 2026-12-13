@@ -6,7 +6,7 @@ import {
   RoleSchema,
   ServiceSchema,
   UserSchema,
-} from './domain';
+} from './domain.js';
 
 // ---------- Errors ----------
 

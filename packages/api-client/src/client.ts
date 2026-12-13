@@ -13,7 +13,7 @@ import {
   type CreateBookingRequest,
   type UpsertServiceRequest,
 } from '@spl/contracts';
-import { request, type RequestConfig } from './request';
+import { request, type RequestConfig } from './request.js';
 
 export type ApiClientConfig = RequestConfig;
 

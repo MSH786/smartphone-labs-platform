@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Typed fetch client for the SmartPhone Labs API: timeout, safe retries, Result type, response validation.",
+  "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

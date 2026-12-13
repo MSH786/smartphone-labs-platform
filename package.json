@@ -20,11 +20,11 @@
     "build": "turbo run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "dev:api": "turbo run dev --filter=@spl/api",
-    "dev:customer-app": "turbo run dev --filter=@spl/customer-app",
-    "dev:partner-app": "turbo run dev --filter=@spl/partner-app",
-    "dev:customer-portal": "turbo run dev --filter=@spl/customer-portal",
-    "dev:admin-portal": "turbo run dev --filter=@spl/admin-portal"
+    "dev:api": "turbo run dev --filter=@spl/api...",
+    "dev:customer-app": "turbo run dev --filter=@spl/customer-app...",
+    "dev:partner-app": "turbo run dev --filter=@spl/partner-app...",
+    "dev:customer-portal": "turbo run dev --filter=@spl/customer-portal...",
+    "dev:admin-portal": "turbo run dev --filter=@spl/admin-portal..."
   },
   "devDependencies": {
     "@spl/config": "*",

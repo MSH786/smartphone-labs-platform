@@ -1,4 +1,4 @@
-import type { BookingStatus } from './domain';
+import type { BookingStatus } from './domain.js';
 
 /** Human labels for statuses, so every app shows the same words. */
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {

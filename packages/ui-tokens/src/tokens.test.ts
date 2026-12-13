@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colors, statusColors, toCssVariables } from './index';
+import { colors, statusColors, toCssVariables } from './index.js';
 
 describe('ui-tokens', () => {
   it('has a colour for every booking status', () => {
