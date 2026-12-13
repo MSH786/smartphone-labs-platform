@@ -11,16 +11,16 @@ index 921a70a..119ba31 100644
  };
  
 diff --git a/apps/admin-portal/src/components/BookingsTable.tsx b/apps/admin-portal/src/components/BookingsTable.tsx
-index d51eeff..69f3280 100644
+index 16a4a30..39d53f9 100644
 --- a/apps/admin-portal/src/components/BookingsTable.tsx
 +++ b/apps/admin-portal/src/components/BookingsTable.tsx
-@@ -94,6 +94,7 @@ const COLUMNS: Column[] = [
-     header: 'Status',
+@@ -102,6 +102,7 @@ const COLUMN_BY_FIELD: Record<keyof Booking, Column | null> = {
      render: ({ booking }) => <StatusBadge status={booking.status} />,
    },
-+  { key: 'notes', header: 'Notes', render: ({ booking }) => booking.notes || '—' },
-   { key: 'partner', header: 'Partner/Assign', render: (ctx) => <AssignCell {...ctx} /> },
- ];
+   partnerId: { key: 'partner', header: 'Partner/Assign', render: (ctx) => <AssignCell {...ctx} /> },
++  notes: { key: 'notes', header: 'Notes', render: ({ booking }) => booking.notes || '—' },
+   createdAt: null,
+ };
  
 diff --git a/apps/api/src/bookings/bookings.repository.ts b/apps/api/src/bookings/bookings.repository.ts
 index fa36239..152a429 100644
@@ -234,7 +234,7 @@ index 12c2047..cc178bb 100644
          <Text style={styles.error} accessibilityRole="alert">
            {errors.form}
 diff --git a/apps/customer-app/src/lib/bookingForm.ts b/apps/customer-app/src/lib/bookingForm.ts
-index dc34123..b382154 100644
+index 25217ff..6901935 100644
 --- a/apps/customer-app/src/lib/bookingForm.ts
 +++ b/apps/customer-app/src/lib/bookingForm.ts
 @@ -3,6 +3,7 @@ import { CreateBookingRequestSchema, type CreateBookingRequest } from '@spl/cont
@@ -253,12 +253,17 @@ index dc34123..b382154 100644
    };
  }
  
-@@ -39,6 +41,7 @@ export function toCreateBookingRequest(
-   const parsed = CreateBookingRequestSchema.safeParse({
-     serviceId,
-     scheduledAt: scheduled.toISOString(),
+@@ -37,7 +39,11 @@ export function toCreateBookingRequest(
+   }
+ 
+   // Typed against the contract: a new required field is a compile error here.
+-  const body: CreateBookingRequest = { serviceId, scheduledAt: scheduled.toISOString() };
++  const body: CreateBookingRequest = {
++    serviceId,
++    scheduledAt: scheduled.toISOString(),
 +    notes: values.notes,
-   });
++  };
+   const parsed = CreateBookingRequestSchema.safeParse(body);
    if (!parsed.success) {
      return { ok: false, errors: { form: parsed.error.issues[0]?.message ?? 'Invalid booking' } };
 diff --git a/apps/customer-portal/src/components/BookingForm.tsx b/apps/customer-portal/src/components/BookingForm.tsx
@@ -283,7 +288,7 @@ index 8a963c1..eced73b 100644
          {saving ? 'Booking…' : 'Confirm booking'}
        </button>
 diff --git a/apps/customer-portal/src/lib/bookingForm.ts b/apps/customer-portal/src/lib/bookingForm.ts
-index dc34123..b382154 100644
+index 25217ff..6901935 100644
 --- a/apps/customer-portal/src/lib/bookingForm.ts
 +++ b/apps/customer-portal/src/lib/bookingForm.ts
 @@ -3,6 +3,7 @@ import { CreateBookingRequestSchema, type CreateBookingRequest } from '@spl/cont
@@ -302,12 +307,17 @@ index dc34123..b382154 100644
    };
  }
  
-@@ -39,6 +41,7 @@ export function toCreateBookingRequest(
-   const parsed = CreateBookingRequestSchema.safeParse({
-     serviceId,
-     scheduledAt: scheduled.toISOString(),
+@@ -37,7 +39,11 @@ export function toCreateBookingRequest(
+   }
+ 
+   // Typed against the contract: a new required field is a compile error here.
+-  const body: CreateBookingRequest = { serviceId, scheduledAt: scheduled.toISOString() };
++  const body: CreateBookingRequest = {
++    serviceId,
++    scheduledAt: scheduled.toISOString(),
 +    notes: values.notes,
-   });
++  };
+   const parsed = CreateBookingRequestSchema.safeParse(body);
    if (!parsed.success) {
      return { ok: false, errors: { form: parsed.error.issues[0]?.message ?? 'Invalid booking' } };
 diff --git a/apps/partner-app/__tests__/booking-detail-test.tsx b/apps/partner-app/__tests__/booking-detail-test.tsx
@@ -321,6 +331,18 @@ index c587f0f..f466465 100644
 +  notes: '',
    createdAt: '2030-01-01T10:00:00.000Z',
  });
+ 
+diff --git a/apps/partner-app/src/app/bookings/[id].tsx b/apps/partner-app/src/app/bookings/[id].tsx
+index 8634786..f6d827c 100644
+--- a/apps/partner-app/src/app/bookings/[id].tsx
++++ b/apps/partner-app/src/app/bookings/[id].tsx
+@@ -27,6 +27,7 @@ const DETAIL_LINES: Record<keyof Booking, (b: Booking) => string | null> = {
+   partnerId: () => null,
+   status: () => null,
+   scheduledAt: () => null,
++  notes: (b) => (b.notes ? `Notes: ${b.notes}` : null),
+   createdAt: (b) => `Requested ${new Date(b.createdAt).toLocaleString()}`,
+ };
  
 diff --git a/packages/api-client/src/request.test.ts b/packages/api-client/src/request.test.ts
 index 748d801..a76bc5e 100644

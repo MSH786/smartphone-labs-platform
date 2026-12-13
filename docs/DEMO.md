@@ -47,15 +47,17 @@ Then:
 npm run typecheck -- --continue
 ```
 
-Turbo rebuilds contracts first (`^build`), so no manual step. Real errors seen (4 workspaces fail):
+Turbo rebuilds contracts first (`^build`), so no manual step. Real errors seen (all 4 apps, the API and api-client fail):
 
 - `apps/api/src/bookings/bookings.repository.ts`: 15 seed bookings missing `notes` (lines 25, 34, 42, 51, 60, 68, 77, 86, 94, 103, 112, 121, 130, 138, 147)
 - `apps/api/src/bookings/bookings.service.ts(33,33)`: `create()` argument not assignable to `NewBooking`
-- `packages/api-client/src/request.test.ts(69,44)`: `createBooking` call missing `notes`
-- `apps/admin-portal/src/components/BookingsPanel.test.tsx(26,75)`: test fixture
-- `apps/partner-app/__tests__/booking-detail-test.tsx(16,58)`: test fixture
+- `apps/customer-app/src/lib/bookingForm.ts(40,9)`: `body: CreateBookingRequest` is missing `notes`
+- `apps/customer-portal/src/lib/bookingForm.ts(40,9)`: same
+- `apps/admin-portal/src/components/BookingsTable.tsx(82,7)`: `COLUMN_BY_FIELD` (a `Record<keyof Booking, Column | null>`) is missing `notes`
+- `apps/partner-app/src/app/bookings/[id].tsx(23,7)`: `DETAIL_LINES` (a `Record<keyof Booking, ...>`) is missing `notes`
+- Test fixtures: `packages/api-client/src/request.test.ts(69,44)`, `apps/admin-portal/src/components/BookingsPanel.test.tsx(26,75)`, `apps/partner-app/__tests__/booking-detail-test.tsx(16,58)`
 
-Talking point: `customer-app` and `customer-portal` do NOT fail typecheck, because their forms pass an untyped object to `safeParse`. They would break at runtime (the contract rejects a request without `notes`) and `npm run check` also catches `packages/contracts/src/contracts.test.ts` failing. TypeScript alone is not the safety net; the contract tests are.
+Talking point: the forms build a `CreateBookingRequest`-typed object and the tables map every `keyof Booking`, so one contract edit lights up every app. `npm run check` also catches `packages/contracts/src/contracts.test.ts` at test time.
 
 ## 3. Ask the contract-impact agent
 
@@ -97,8 +99,12 @@ notes: '', // all the others
 notes: string; // optional, max 280 chars
 // defaultBookingForm
 notes: '',
-// toCreateBookingRequest, inside CreateBookingRequestSchema.safeParse({...})
-notes: values.notes,
+// toCreateBookingRequest, in the typed `body`
+const body: CreateBookingRequest = {
+  serviceId,
+  scheduledAt: scheduled.toISOString(),
+  notes: values.notes,
+};
 ```
 
 `apps/customer-app/src/app/services/[id].tsx`, above the `errors.form` block:
@@ -127,10 +133,16 @@ notes: values.notes,
 }
 ```
 
-**admin-portal** `apps/admin-portal/src/components/BookingsTable.tsx`, in `COLUMNS` before the `partner` column:
+**admin-portal** `apps/admin-portal/src/components/BookingsTable.tsx`, in `COLUMN_BY_FIELD`, before `createdAt`:
 
 ```tsx
-{ key: 'notes', header: 'Notes', render: ({ booking }) => booking.notes || '—' },
+notes: { key: 'notes', header: 'Notes', render: ({ booking }) => booking.notes || '—' },
+```
+
+**partner-app** `apps/partner-app/src/app/bookings/[id].tsx`, in `DETAIL_LINES`, before `createdAt`:
+
+```tsx
+notes: (b) => (b.notes ? `Notes: ${b.notes}` : null),
 ```
 
 **customer-portal** `apps/customer-portal/src/components/BookingForm.tsx`, before the submit button:
@@ -162,6 +174,7 @@ npm run check   # format + lint + typecheck + test across all workspaces: green 
 - The API restarts by itself: `npm run dev:api` runs the contracts `tsc --watch` plus `node --watch`.
 - The Expo app may need `r` in the Metro terminal to reload; the portal needs a browser refresh.
 - In customer-app: pick "AC repair", type "Gate code 4521" in Notes, confirm. My bookings shows the note.
+- In partner-app: the booking detail shows the notes line.
 - In admin-portal: refresh Bookings. The Notes column shows "Gate code 4521" (seed rows show their notes or "—").
 - Optional curl proof: log in via `POST /auth/demo-login` with `{"userId":"u-customer-1","app":"customer-app"}`, then `POST /bookings` with 300 characters of notes returns 400 `Validation failed: notes: Notes must be 280 characters or fewer`.
 
@@ -171,7 +184,7 @@ npm run check   # format + lint + typecheck + test across all workspaces: green 
 git diff --stat
 ```
 
-About 15 files, +88/-2 lines.
+About 16 files; see `git diff --stat`.
 
 - Open a PR; the template asks for apps affected and whether the contract changed.
 - CODEOWNERS routes review per app (mobile, web, backend).
