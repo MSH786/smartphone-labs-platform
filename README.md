@@ -28,6 +28,8 @@ flowchart LR
 
 ## Quick start
 
+Full step-by-step instructions are in [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
 ```bash
 nvm use            # Node 22 (.nvmrc)
 npm install
@@ -88,4 +90,5 @@ Log in through the app's demo picker (`POST /auth/demo-login {userId, app}`).
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Decisions](docs/DECISIONS.md)
-- [Live demo script (draft)](docs/DEMO.md)
+- [Runbook: how to run everything](docs/RUNBOOK.md)
+- [Live demo script](docs/DEMO.md)
