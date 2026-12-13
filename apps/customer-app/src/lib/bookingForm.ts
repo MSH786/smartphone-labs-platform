@@ -36,10 +36,9 @@ export function toCreateBookingRequest(
     return { ok: false, errors: { date: 'Pick a time in the future' } };
   }
 
-  const parsed = CreateBookingRequestSchema.safeParse({
-    serviceId,
-    scheduledAt: scheduled.toISOString(),
-  });
+  // Typed against the contract: a new required field is a compile error here.
+  const body: CreateBookingRequest = { serviceId, scheduledAt: scheduled.toISOString() };
+  const parsed = CreateBookingRequestSchema.safeParse(body);
   if (!parsed.success) {
     return { ok: false, errors: { form: parsed.error.issues[0]?.message ?? 'Invalid booking' } };
   }

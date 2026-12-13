@@ -1,6 +1,7 @@
 import {
   BOOKING_STATUS_LABELS,
   BOOKING_STATUS_TRANSITIONS,
+  type Booking,
   type BookingStatus,
 } from '@spl/contracts';
 import { Redirect, useLocalSearchParams } from 'expo-router';
@@ -14,6 +15,20 @@ import { useApi } from '@/lib/useApi';
 
 /** Partners can move a booking forward; `assigned` is only set by an admin. */
 const PARTNER_SETTABLE: BookingStatus[] = ['in_progress', 'done', 'cancelled'];
+
+/**
+ * Extra detail lines per Booking field. Every field must be listed, so a new contract field
+ * is a compile error here until someone decides whether the partner should see it.
+ */
+const DETAIL_LINES: Record<keyof Booking, (b: Booking) => string | null> = {
+  id: () => null,
+  serviceId: () => null,
+  customerId: (b) => `Customer ${b.customerId}`,
+  partnerId: () => null,
+  status: () => null,
+  scheduledAt: () => null,
+  createdAt: (b) => `Requested ${new Date(b.createdAt).toLocaleString()}`,
+};
 
 export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -52,6 +67,14 @@ export default function BookingDetailScreen() {
         </Text>
         <Text style={styles.muted}>Booking {booking.id}</Text>
         <Text style={styles.body}>{new Date(booking.scheduledAt).toLocaleString()}</Text>
+        {Object.values(DETAIL_LINES).map((line) => {
+          const text = line(booking);
+          return text ? (
+            <Text key={text} style={styles.muted}>
+              {text}
+            </Text>
+          ) : null;
+        })}
         <StatusBadge status={booking.status} />
       </Card>
 

@@ -75,27 +75,37 @@ function AssignCell({ booking, partners, onAssign }: BookingRowContext) {
   );
 }
 
-/** Add a column here (e.g. Notes) and it shows up in the header and every row. */
-const COLUMNS: Column[] = [
-  { key: 'booking', header: 'Booking', render: ({ booking }) => booking.id },
-  {
+/**
+ * One entry per Booking field, so adding a field to the contract is a compile error until
+ * it gets a column here (or an explicit `null` to hide it).
+ */
+const COLUMN_BY_FIELD: Record<keyof Booking, Column | null> = {
+  id: { key: 'booking', header: 'Booking', render: ({ booking }) => booking.id },
+  serviceId: {
     key: 'service',
     header: 'Service',
     render: ({ booking, service }) => service?.name ?? booking.serviceId,
   },
-  { key: 'customer', header: 'Customer id', render: ({ booking }) => booking.customerId },
-  {
+  customerId: {
+    key: 'customer',
+    header: 'Customer id',
+    render: ({ booking }) => booking.customerId,
+  },
+  scheduledAt: {
     key: 'scheduled',
     header: 'Scheduled',
     render: ({ booking }) => new Date(booking.scheduledAt).toLocaleString(),
   },
-  {
+  status: {
     key: 'status',
     header: 'Status',
     render: ({ booking }) => <StatusBadge status={booking.status} />,
   },
-  { key: 'partner', header: 'Partner/Assign', render: (ctx) => <AssignCell {...ctx} /> },
-];
+  partnerId: { key: 'partner', header: 'Partner/Assign', render: (ctx) => <AssignCell {...ctx} /> },
+  createdAt: null,
+};
+
+const COLUMNS = Object.values(COLUMN_BY_FIELD).filter((c): c is Column => c !== null);
 
 interface Props {
   bookings: Booking[];
