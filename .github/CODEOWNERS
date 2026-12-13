@@ -1,0 +1,18 @@
+# NOTE: team handles below are placeholders. Replace with real GitHub teams.
+
+*                         @smartphone-labs/platform
+
+/apps/api/                @smartphone-labs/backend
+/apps/customer-app/       @smartphone-labs/mobile
+/apps/partner-app/        @smartphone-labs/mobile
+/apps/customer-portal/    @smartphone-labs/web
+/apps/admin-portal/       @smartphone-labs/web
+
+/packages/contracts/      @smartphone-labs/platform @smartphone-labs/backend
+/packages/api-client/     @smartphone-labs/platform
+/packages/ui-tokens/      @smartphone-labs/platform @smartphone-labs/mobile @smartphone-labs/web
+/packages/config/         @smartphone-labs/platform
+
+/docs/                    @smartphone-labs/platform
+/.claude/                 @smartphone-labs/platform
+/CLAUDE.md                @smartphone-labs/platform
