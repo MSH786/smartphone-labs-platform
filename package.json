@@ -1,0 +1,35 @@
+{
+  "name": "smartphone-labs-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Assessment demo: one monorepo, four apps, one API, shared contracts.",
+  "license": "MIT",
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "check": "npm run format:check && turbo run lint typecheck test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:api": "turbo run dev --filter=@spl/api",
+    "dev:customer-app": "turbo run dev --filter=@spl/customer-app",
+    "dev:partner-app": "turbo run dev --filter=@spl/partner-app",
+    "dev:customer-portal": "turbo run dev --filter=@spl/customer-portal",
+    "dev:admin-portal": "turbo run dev --filter=@spl/admin-portal"
+  },
+  "devDependencies": {
+    "@spl/config": "*",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

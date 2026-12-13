@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# expo / react native
+.expo/
+web-build/
+ios/
+android/
+expo-env.d.ts
+
+# test output
+coverage/
+
+# env files (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# os / editor
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
