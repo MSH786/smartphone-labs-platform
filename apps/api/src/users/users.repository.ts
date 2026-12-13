@@ -10,9 +10,11 @@ export abstract class UsersRepository {
 
 export const SEED_USERS: User[] = [
   { id: 'u-customer-1', name: 'Aisha Khan', role: 'customer' },
-  { id: 'u-customer-2', name: 'Ben Carter', role: 'customer' },
+  { id: 'u-customer-2', name: 'Bilal Ahmed', role: 'customer' },
+  { id: 'u-customer-3', name: 'Sana Malik', role: 'customer' },
   { id: 'u-partner-1', name: 'Omar Fix-It', role: 'partner' },
-  { id: 'u-partner-2', name: 'Lina Tech', role: 'partner' },
+  { id: 'u-partner-2', name: 'Hamza Electric', role: 'partner' },
+  { id: 'u-partner-3', name: 'Usman Home Care', role: 'partner' },
   { id: 'u-admin-1', name: 'Sam Admin', role: 'admin' },
 ];
 

@@ -9,6 +9,6 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   cancelled: 'Cancelled',
 };
 
-export function formatPrice(priceCents: number, currency = 'USD'): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(priceCents / 100);
+export function formatPrice(priceCents: number, currency = 'PKR'): string {
+  return new Intl.NumberFormat('en-PK', { style: 'currency', currency }).format(priceCents / 100);
 }

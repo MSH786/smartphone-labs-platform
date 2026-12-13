@@ -58,7 +58,7 @@ describe('status transitions', () => {
 });
 
 describe('formatPrice', () => {
-  it('formats cents as dollars', () => {
-    expect(formatPrice(4999)).toBe('$49.99');
+  it('formats paisa as rupees', () => {
+    expect(formatPrice(250000)).toBe('Rs\u00a02,500');
   });
 });

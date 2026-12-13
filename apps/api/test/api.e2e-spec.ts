@@ -61,7 +61,12 @@ describe('API (e2e)', () => {
         .get('/bookings/assigned')
         .set('Authorization', `Bearer ${token}`)
         .expect(200);
-      expect(res.body.map((b: { id: string }) => b.id)).toEqual(['b-1004']);
+      const ids = res.body.map((b: { id: string }) => b.id);
+      expect(ids).toContain('b-1004');
+      expect(ids).not.toContain('b-1001');
+      expect(res.body.every((b: { partnerId: string }) => b.partnerId === 'u-partner-2')).toBe(
+        true,
+      );
     });
 
     it('admin endpoints need role=admin', async () => {
@@ -132,7 +137,7 @@ describe('API (e2e)', () => {
       const res = await http()
         .post('/bookings')
         .set('Authorization', `Bearer ${token}`)
-        .send({ serviceId: 's-screen', scheduledAt: 'next tuesday' })
+        .send({ serviceId: 's-ac-repair', scheduledAt: 'next tuesday' })
         .expect(400);
       expect(res.body.message).toContain('scheduledAt');
       expect(res.body.issues[0].path).toBe('scheduledAt');
@@ -143,7 +148,7 @@ describe('API (e2e)', () => {
       const res = await http()
         .post('/bookings')
         .set('Authorization', `Bearer ${token}`)
-        .send({ serviceId: 's-screen', scheduledAt: '2027-01-10T09:00:00.000Z' })
+        .send({ serviceId: 's-ac-repair', scheduledAt: '2027-01-10T09:00:00.000Z' })
         .expect(201);
       expect(res.body).toMatchObject({ status: 'requested', customerId: 'u-customer-1' });
     });
