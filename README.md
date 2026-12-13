@@ -1,6 +1,6 @@
 # SmartPhone Labs Platform (assessment demo)
 
-An assessment demo for a CTO role at SmartPhone Labs, built with Claude Code. It shows how one monorepo can serve two mobile apps, two web portals and one API from shared contracts. **It is not production software**: auth is a demo, data is in memory.
+Built by Muhammad Saqlain as an assessment demo for SmartPhone Labs — not for production. Auth is a demo and data is in memory.
 
 ## Architecture
 
@@ -72,7 +72,7 @@ Log in through the app's demo picker (`POST /auth/demo-login {userId, app}`).
 
 ## How the AI agents work
 
-- [`CLAUDE.md`](CLAUDE.md) gives Claude Code the repo map, commands, conventions and definition of done.
+- [`CLAUDE.md`](CLAUDE.md) gives the AI assistant the repo map, commands, conventions and definition of done.
 - [`.claude/agents/`](.claude/agents) holds four subagents: `contract-impact`, `code-reviewer`, `test-writer`, `release-notes`.
 - `.github/CODEOWNERS` and the PR template route human review per app.
 

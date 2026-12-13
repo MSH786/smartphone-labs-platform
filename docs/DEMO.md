@@ -11,7 +11,7 @@ Run `export PATH=/opt/homebrew/opt/node@22/bin:$PATH` first in every terminal.
 | T1       | `npm run dev:api` (API on :3000)                                         |
 | T2       | `npm run dev:customer-app` (Metro on :8081, press `i` for iOS simulator) |
 | T3       | `npm run dev:admin-portal`, then open http://localhost:3002              |
-| T4       | free, for commands and Claude Code                                       |
+| T4       | free, for commands and the AI assistant                                  |
 
 In T4:
 
@@ -24,7 +24,7 @@ Sign in to the customer app as `u-customer-1` and to the admin portal as `u-admi
 ## 1. Tour (1 min)
 
 - `apps/` (API, 2 Expo apps, 2 Next.js portals) versus `packages/` (contracts, api-client, ui-tokens, config).
-- `CLAUDE.md`: the rules Claude Code follows here.
+- `CLAUDE.md`: the rules the AI assistant follows here.
 - `.claude/agents/`: subagents, including `contract-impact`.
 
 ## 2. Change the contract (1 min)
@@ -61,7 +61,7 @@ Talking point: the forms build a `CreateBookingRequest`-typed object and the tab
 
 ## 3. Ask the contract-impact agent
 
-In Claude Code:
+In the AI assistant:
 
 > Use the contract-impact agent: I added notes to Booking and CreateBookingRequest. Which files must change?
 
